@@ -1,0 +1,255 @@
+% =============================================================================
+%  Ex4.tex - Software Testing and Validation, Project 1
+%  Exercise 4: Tool Exploration
+%  Instituto Superior Técnico - Alameda Campus
+% =============================================================================
+
+\documentclass[a4paper, 11pt]{article}
+
+% ---------------------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+\usepackage{lmodern}          % Improved font rendering
+\usepackage{microtype}        % Better text justification
+
+\usepackage{geometry}
+\geometry{
+  a4paper,
+  top    = 2.5cm,
+  bottom = 2.5cm,
+  left   = 2.5cm,
+  right  = 2.5cm,
+}
+
+\usepackage{graphicx}         % \includegraphics
+\usepackage{booktabs}         % Professional tables
+\usepackage{hyperref}         % Clickable links / PDF metadata
+\usepackage{xcolor}           % Colour support
+\usepackage{enumitem}         % Fine-grained list control
+\usepackage{caption}          % Better caption formatting
+\usepackage{float}            % [H] placement for figures
+\usepackage{parskip}          % Spacing between paragraphs instead of indents
+\usepackage{titlesec}         % Section heading styling
+\usepackage{fancyhdr}         % Header / footer
+\usepackage{minted}           % Syntax-highlighted code listings (requires -shell-escape)
+\usepackage{tcolorbox}        % Coloured info boxes
+
+% ---------------------------------------------------------------------------
+% Hyperref / PDF metadata
+% ---------------------------------------------------------------------------
+\hypersetup{
+  colorlinks  = true,
+  linkcolor   = black,
+  citecolor   = black,
+  urlcolor    = teal,
+  pdftitle    = {STV Project 1 - Exercise 4: Tool Exploration},
+  pdfauthor   = {Author 1, Author 2, Author 3},
+  pdfsubject  = {Software Testing and Validation},
+  pdfkeywords = {static analysis, fuzzing, symbolic execution, testing},
+}
+
+% ---------------------------------------------------------------------------
+% Colours (IST palette)
+% ---------------------------------------------------------------------------
+\definecolor{istblue}{RGB}{0, 83, 159}
+\definecolor{istgray}{RGB}{100, 100, 100}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+
+% ---------------------------------------------------------------------------
+% Section heading style
+% ---------------------------------------------------------------------------
+\titleformat{\section}
+  {\large\bfseries\color{istblue}}
+  {\thesection.}{0.5em}{}[\color{istblue}\titlerule]
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{istblue!80!black}}
+  {\thesubsection.}{0.5em}{}
+
+% ---------------------------------------------------------------------------
+% Header / Footer
+% ---------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{istgray}{STV - Project 1 · Exercise 4}}
+\rhead{\small\textcolor{istgray}{IST, Alameda Campus}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------------------------------------------------------------------------
+% Caption style
+% ---------------------------------------------------------------------------
+\captionsetup{
+  font       = small,
+  labelfont  = {bf, color=istblue},
+  margin     = 1cm,
+}
+
+% ---------------------------------------------------------------------------
+% Info-box command (optional: wrap key observations)
+% ---------------------------------------------------------------------------
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{infobox}[1][]{
+  colback  = lightgray,
+  colframe = istblue,
+  fonttitle= \bfseries,
+  title    = {#1},
+  breakable,
+}
+
+% =============================================================================
+%  TITLE PAGE
+% =============================================================================
+\begin{document}
+
+\begin{titlepage}
+  \centering
+
+  % IST logo
+  \includegraphics[width=0.30\textwidth]{images/ist_logo.pdf}\\[1.5cm]
+
+  {\Large\bfseries Instituto Superior Técnico}\\[0.3cm]
+  {\large Universidade de Lisboa - Alameda Campus}\\[0.8cm]
+
+  \rule{\linewidth}{0.8pt}\\[0.4cm]
+  {\LARGE\bfseries Software Testing and Validation}\\[0.3cm]
+  {\Large Project 1 - Exercise 4}\\[0.2cm]
+  {\large\color{istblue} Tool Exploration}\\[0.3cm]
+  \rule{\linewidth}{0.8pt}\\[1.5cm]
+
+  % Authors
+  \textbf{Group Members}\\[0.5cm]
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Name}         & \textbf{IST ID} \\
+    \midrule
+    Artur Krystopchuk            & ist1104145       \\
+    Dinis Gonçalves Rodrigues         & ist1106213       \\
+    Gabriel Silva Costa Marques dos Santos          & ist1116334       \\
+    \bottomrule
+  \end{tabular}\\[1.5cm]
+
+  % Course info
+  {\large Master in Computer Science and Engineering}\\[0.4cm]
+  {\large Academic Year 2025/2026 - 2\textsuperscript{nd} Semester}\\[0.6cm]
+
+  \vfill
+
+\end{titlepage}
+
+% =============================================================================
+%  MAIN CONTENT
+% =============================================================================
+
+% -----------------------------------------------------------------------
+% 4.1  Tool Description  (≤ 200 words)
+% -----------------------------------------------------------------------
+\section{Tool Description}
+\label{sec:description}
+
+\begin{infobox}[Scope]
+  Target program: \texttt{hashmap.c} (Exercise~1) \textbf{or}
+  \texttt{treetable.c} (Exercises~2--3). % TODO: delete one
+\end{infobox}
+
+\vspace{0.5em}
+
+% TODO: Replace the paragraph below with your own text (≤ 200 words).
+%       Cover: (i) category, (ii) how it relates to / differs from
+%       tools in Ex1–3, and (iii) the kinds of bugs it targets best.
+
+\textbf{Tool chosen:} \emph{$<$Tool Name$>$} (\url{https://tool-homepage.example}).
+
+$<$Tool Name$>$ belongs to the \emph{$<$category: static analysis / dynamic
+analysis / symbolic execution / model checking / …$>$} family of program
+analysis techniques.
+%
+Unlike Infer and clang-analyzer (Exercise~1), which perform intra- and
+inter-procedural static analyses at compile time without running the programme,
+and unlike AFL++ (Exercise~2) and KLEE (Exercise~3), which generate concrete
+or symbolic inputs at runtime, $<$Tool Name$>$ \ldots % TODO: complete
+
+The tool is best suited to detect bugs such as \ldots % TODO: complete
+
+% -----------------------------------------------------------------------
+% 4.2  Tool Application
+% -----------------------------------------------------------------------
+\section{Tool Application}
+\label{sec:application}
+
+The tool was applied to \texttt{$<$target file$>$} using the following
+command:
+
+\begin{minted}[bgcolor=lightgray, fontsize=\small]{bash}
+# TODO: replace with the actual invocation command(s)
+<tool-command> [options] <target-file>
+\end{minted}
+
+\noindent The subsections below present and interpret at least three
+representative screenshots of the tool's output.
+
+% --- Screenshot 1 ----------------------------------------------------------
+\subsection{Output Screenshot 1 - $<$Short Title$>$}
+\label{sub:screen1}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{images/screenshot1.png}
+  % TODO: replace with your actual screenshot file
+  \caption{$<$Describe what is shown in this screenshot.$>$}
+  \label{fig:screen1}
+\end{figure}
+
+% TODO: Write a few sentences explaining what this output means and how it
+%       relates to the bugs found in the target program.
+This screenshot shows \ldots
+
+% --- Screenshot 2 ----------------------------------------------------------
+\subsection{Output Screenshot 2 - $<$Short Title$>$}
+\label{sub:screen2}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{images/screenshot2.png}
+  % TODO: replace with your actual screenshot file
+  \caption{$<$Describe what is shown in this screenshot.$>$}
+  \label{fig:screen2}
+\end{figure}
+
+% TODO: Write a few sentences explaining what this output means.
+This screenshot shows \ldots
+
+% --- Screenshot 3 ----------------------------------------------------------
+\subsection{Output Screenshot 3 - $<$Short Title$>$}
+\label{sub:screen3}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{images/screenshot3.png}
+  % TODO: replace with your actual screenshot file
+  \caption{$<$Describe what is shown in this screenshot.$>$}
+  \label{fig:screen3}
+\end{figure}
+
+% TODO: Write a few sentences explaining what this output means.
+This screenshot shows \ldots
+
+% --- Additional screenshots (optional) ------------------------------------
+% Duplicate the subsection block above as needed.
+
+% --- Concluding sentence --------------------------------------------------
+\vspace{1em}
+\noindent\textbf{Conclusion.}
+% TODO: State whether the tool found bugs that Exercises 1–3 missed, or
+%       whether Exercises 1–3 found bugs that this tool missed.
+$<$Tool Name$>$ \emph{did / did not} find bugs that were missed by the tools
+used in Exercises~1--3. % TODO: complete with specifics.
+
+% =============================================================================
+% End of document
+% =============================================================================
+\end{document}

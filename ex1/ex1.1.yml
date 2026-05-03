@@ -1,0 +1,55 @@
+# This YAML template is designed for capturing information about discovered
+# vulnerabilities.
+
+report:
+  # Start of the first vulnerability report entry
+  - bug:
+      type: Memory leak
+      lineno: 130
+      class: tp
+      description: >
+        The code allocates memory for an object (value) but does not free it,
+        leading to a memory leak.
+      recommendation: Ensure that value is freed after it is used.
+  # End of the first vulnerability report entry
+
+  # Start of the second vulnerability report entry
+  - bug:
+      type: Memory leak
+      lineno: 156
+      class: fp
+      description: >
+        Infer flags this as a memory leak,
+        but this is an intended API design where the caller takes ownership of the returned pointer.
+        So this is a false positive.
+      recommendation: >
+        Document the API design clearly to indicate that the caller is responsible
+        for freeing the returned pointer,and consider adding annotations to
+        suppress false positives in static analysis tools.
+  # End of the second vulnerability report entry
+
+  # Start of the third vulnerability report entry
+  - bug:
+      type: Null Dereference
+      lineno: 156
+      class: tp
+      description: >
+        Pointer val could be null, and the code does not check for this case
+        before dereferencing it.
+      recommendation: >
+        Check if val is null before dereferencing it,
+        and handle the null case appropriately (e.g., return an error code or log a warning).
+  # End of the third vulnerability report entry
+
+  # Start of the fourth vulnerability report entry
+  - bug:
+      type: Nullptr Dereference
+      lineno: 163
+      class: tp
+      description: >
+        When hashmap_new is called, it attempts to access field->size
+        even if the 'fields' array failed to allocate (line 64).
+      recommendation: >
+        If fields allocation fail, the function should return null
+        immediately without trying to access field->size.
+  # End of the fourth vulnerability report entry

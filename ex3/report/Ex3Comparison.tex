@@ -1,0 +1,167 @@
+% ============================================================
+%  Ex3Comparison.tex  –  Fuzzing vs. Symbolic Execution
+%  Software Testing and Validation - Project 1
+%  Instituto Superior Técnico, Universidade de Lisboa
+% ============================================================
+\documentclass[10pt,a4paper]{article}
+
+% ---------- Encoding & fonts ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}          % better text justification
+\usepackage{graphicx}
+
+% ---------- Page geometry (tight 1-page layout) ----------
+\usepackage[
+  a4paper,
+  top=1.8cm, bottom=1.8cm,
+  left=2cm,  right=2cm,
+  headheight=14pt
+]{geometry}
+
+% ---------- Language ----------
+\usepackage[english]{babel}
+
+% ---------- Headers / footers ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\textsc{Software Testing and Validation - Project 1}}
+\fancyhead[R]{\small\textsc{IST, 2025/2026}}
+\fancyfoot[C]{\small\thepage}
+
+% ---------- Colours ----------
+\usepackage[dvipsnames]{xcolor}
+\definecolor{istblue}{RGB}{0,85,150}
+
+% ---------- Tables ----------
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+% ---------- Section formatting ----------
+\usepackage{titlesec}
+\titleformat{\section}[block]
+  {\normalfont\bfseries\color{istblue}}
+  {\thesection.}{0.5em}{}[\vspace{-2pt}\rule{\linewidth}{0.4pt}\vspace{2pt}]
+\titlespacing{\section}{0pt}{6pt}{3pt}
+
+% ---------- Compact lists ----------
+\usepackage{enumitem}
+\setlist{noitemsep, topsep=2pt, leftmargin=1.2em}
+
+% ---------- Hyperlinks ----------
+\usepackage[
+  colorlinks=true,
+  linkcolor=istblue,
+  urlcolor=istblue,
+  citecolor=istblue
+]{hyperref}
+
+% ---------- Misc ----------
+\usepackage{parskip}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+% ============================================================
+\begin{document}
+
+% ---- Title block -------------------------------------------
+
+\begin{center}
+  \begin{minipage}[c]{0.2\linewidth}
+    \includegraphics[width=\linewidth]{images/ist_logo.pdf}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.75\linewidth}
+    \centering
+
+    {\Large\bfseries\color{istblue}%
+      Fuzzing vs.\ Symbolic Execution - Comparison Report}\\[4pt]
+
+    {\normalsize Exercise 3.4 \textbar{} Software Testing and Validation - Project 1}\\[6pt]
+
+    \begin{tabular}{p{3.8cm}p{3.8cm}p{3.8cm}}
+      \centering\textbf{Artur Krystopchuk} &
+      \centering\textbf{Dinis Gonçalves Rodrigues} &
+      \centering\arraybackslash\textbf{Gabriel Silva Costa Marques dos Santos} \\[2pt]
+      \centering ist1104145 &
+      \centering ist1106213 &
+      \centering\arraybackslash ist1116334 \\
+    \end{tabular}\\[2pt]
+
+    {\small \today}
+  \end{minipage}
+\end{center}
+
+\vspace{4pt}
+\noindent\rule{\linewidth}{0.8pt}
+\vspace{2pt}
+
+% ============================================================
+\section{Coverage on the Four Target Functions}
+
+% TODO: fill in the actual line / branch coverage numbers from
+%       Ex2CodeCoverage.txt and Ex3CodeCoverage.txt.
+
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+  \toprule
+  \textbf{Function} & \textbf{AFL++ (fuzzing)} & \textbf{KLEE (sym.\ exec.)} \\
+  \midrule
+  \texttt{treetable\_add}                & XX\,\% lines & XX\,\% lines \\
+  \texttt{treetable\_get}                & XX\,\% lines & XX\,\% lines \\
+  \texttt{treetable\_get\_first\_key}    & XX\,\% lines & XX\,\% lines \\
+  \texttt{treetable\_get\_greater\_than} & XX\,\% lines & XX\,\% lines \\
+  \bottomrule
+\end{tabularx}
+
+% Describe any lines reached by one technique but not the other.
+% e.g.: "KLEE covered the error-handling branch on line 42 that AFL++ missed
+%        because it requires a precise key collision."
+\textit{[Discuss which lines/branches each technique missed and explain why.]}
+
+% ============================================================
+\section{Bugs Detected}
+
+% List each bug found (type, location, which tool found it).
+% Mark "AFL++ only", "KLEE only", or "both".
+\begin{itemize}
+  \item \textbf{Bug 1} - \textit{[type, e.g.\ use-after-free]} at \texttt{treetable.c:\,XXX}:
+        detected by \textit{[AFL++ / KLEE / both]}.
+  \item \textit{[Add further bugs, or state "No bugs detected by either technique."]}
+\end{itemize}
+
+% ============================================================
+\section{Test-Generation Cost}
+
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+  \toprule
+                       & \textbf{AFL++}          & \textbf{KLEE}          \\
+  \midrule
+  Wall-clock time      & $\geq$30 min            & XX min                 \\
+  No.\ concrete tests  & XX (after \texttt{afl-cmin}) & XX               \\
+  Total test-suite LoC & $\sim$XX                & $\sim$XX               \\
+  \bottomrule
+\end{tabularx}
+
+\textit{[Comment on any notable differences in corpus size or execution time.]}
+
+% ============================================================
+\section{Effort to Write the Harness / Symbolic Tests}
+
+% Briefly compare how hard it was to write harness.c vs. the symbolic test suite.
+\textit{[Describe the effort for each: number of lines, design decisions required,
+difficulty of encoding the input format for fuzzing vs.\ specifying symbolic
+variables and preconditions for KLEE.]}
+
+% ============================================================
+\section{Conclusion}
+
+% ONE paragraph - which technique would you reach for first on this target, and why?
+\textit{[Write your concluding paragraph here. Consider coverage, bug-finding
+ability, cost, and ease of use. Justify your preference for this specific
+case study.]}
+
+% ============================================================
+\end{document}
