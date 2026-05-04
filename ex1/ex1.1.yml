@@ -1,63 +1,67 @@
+# This YAML template is designed for capturing information about discovered
+# vulnerabilities.
+
 report:
-  # 1. Null Dereference in hashmap_new (Found by both Infer and Clang)
+  # infer run --pulse -- clang -c hashmap.c
   - bug:
       type: Null Dereference
-      lineno: 72
+      lineno: 76
       class: tp
       description: >
-        Inside hashmap_new, if 'fields' fails to allocate (malloc returns NULL), 
-        the code continues into a loop and attempts to access field->size, 
-        causing a crash.
+        In line 61 the map could be empty, but the code does
+        not check for this case before dereferencing the pointer.
       recommendation: >
-        The function should return NULL immediately after the failed malloc check 
-        on line 63 (where it frees 'map').
+        Check if map is empty before dereferencing the pointer.
 
-  # 2. Memory Leak in main (Found by Clang and Infer)
+  # Start of the second vulnerability report entry
   - bug:
       type: Memory leak
-      lineno: 170
+      lineno: 130
       class: tp
       description: >
-        In the main function, hashmap_get allocates memory for 'ret', but this 
-        memory is never freed before the program exits.
+        The code allocates memory for an object (value) but does not free it,
+        leading to a memory leak.
       recommendation: >
-        Add a call to free(ret) in the main function before hashmap_free(map).
+        Ensure that value is freed after it is used.
+  # End of the second vulnerability report entry
 
-  # 3. Buffer Overflow / MallocSizeof (Found by Clang)
-  - bug:
-      type: MallocSizeof
-      lineno: 124
-      class: tp
-      description: >
-        The code uses sizeof(key) to allocate memory. Since 'key' is a char pointer, 
-        this always allocates 8 bytes regardless of the actual string length, 
-        leading to a buffer overflow during strcpy.
-      recommendation: >
-        Use strlen(key) + 1 instead of sizeof(key) to allocate enough space for 
-        the actual string and its null terminator.
-
-  # 4. Unsafe Realloc / Memory Leak (Found by Infer Pulse)
-  - bug:
-      type: Memory Leak
-      lineno: 141
-      class: tp
-      description: >
-        The result of realloc is assigned directly to field->entries. If realloc 
-        fails and returns NULL, the original memory address is lost, making it 
-        impossible to free the existing data.
-      recommendation: >
-        Assign realloc to a temporary pointer first, check for NULL, and then 
-        assign it to field->entries.
-
-  # 5. Potential False Positive (The hashmap_get implementation)
+  # Start of the 3rd vulnerability report entry
   - bug:
       type: Memory leak
-      lineno: 153
+      lineno: 156
       class: fp
       description: >
-        Infer flags the malloc inside hashmap_get as a leak. However, this is 
-        intended API design where the function returns a copy that the caller 
-        is responsible for freeing.
+        Infer flags this as a memory leak,
+        but this is an intended API design where the caller takes ownership of the returned pointer.
+        So this is a false positive.
       recommendation: >
-        Document that the caller takes ownership of the returned pointer or use 
-        static analysis annotations to suppress the warning.
+        Document the API design clearly to indicate that the caller is responsible
+        for freeing the returned pointer,and consider adding annotations to
+        suppress false positives in static analysis tools.
+  # End of the 3rd vulnerability report entry
+
+  # Start of the 4th vulnerability report entry
+  - bug:
+      type: Null Dereference
+      lineno: 156
+      class: tp
+      description: >
+        Pointer val could be null, and the code does not check for this case
+        before dereferencing it.
+      recommendation: >
+        Check if val is null before dereferencing it,
+        and handle the null case appropriately (e.g., return an error code or log a warning).
+  # End of the 4th vulnerability report entry
+
+  # Start of the 5th vulnerability report entry
+  - bug:
+      type: Nullptr Dereference
+      lineno: 163
+      class: tp
+      description: >
+        When hashmap_new is called, it attempts to access field->size
+        even if the 'fields' array failed to allocate (line 64).
+      recommendation: >
+        If fields allocation fail, the function should return null
+        immediately without trying to access field->size.
+  # End of the 5th vulnerability report entry
