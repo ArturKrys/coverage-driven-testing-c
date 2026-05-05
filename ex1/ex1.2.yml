@@ -1,41 +1,78 @@
-# This YAML template is designed for capturing information about discovered
-# vulnerabilities.
-
 report:
-  # Start of the first vulnerability report entry
+  # --------------------------------bug 14-------------------------------------
   - bug:
-      # 'type': The name of the type of vulnerability discovered, e.g.,
-      # Nullptr Dereference
-      type: Nullptr Dereference
-      # 'lineno': The number of the line where the bug was discovered
-      lineno: 106
-      # 'class' options:
-      #   - 'tp' (true positive) for confirmed vulnerabilities
-      #   - 'fp' (false positive) for incorrectly flagged issues
-      #   - 'fn' (false negative) for bugs identified manually
-      class: tp
-      # 'description': Additional details or context about the vulnerability
-      description: optional
-      # 'recommendation': Suggested actions or mitigations for the vulnerability
-      recommendation: optional
-  # End of the first vulnerability report entry
+      type: Null-pointer dereference
+      lineno: 124
+      class: fn
+      description: >
+        `malloc` for `entry->key` (line 124) can return `null`, but the code
+        does not check for this case before dereferencing the pointer at line
+        125.
+      recommendation: >
+        Check if `entry->key` is `null` before dereferencing the pointer, and
+        handle the null case appropriately (e.g. return an error code or log a
+        warning).
 
-  # Start of the second vulnerability report entry
+  # --------------------------------bug 15-------------------------------------
   - bug:
-      type: TODO
-      lineno: TODO
-      class: TODO
-      description: optional
-      recommendation: optional
-  # End of the second vulnerability report entry
+      type: Null-pointer dereference
+      lineno: 118
+      class: fn
+      description: >
+        `malloc` for `entries` (line 118) can return `null`, but the code
+        does not check for this case before dereferencing the pointer at line
+        120.
+      recommendation: >
+        Check if `entries` is `null` before dereferencing the pointer, and
+        handle the null case appropriately (e.g. return an error code or log a
+        warning). Or more appropriately, follow rewrite that piece of code and
+        follow recomendation on bug 02.
 
-  # Start of the third vulnerability report entry
+  # --------------------------------bug 16-------------------------------------
   - bug:
-      type: TODO
-      lineno: TODO
-      class: TODO
-      description: optional
-      recommendation: optional
-  # End of the third vulnerability report entry
+      type: Null-pointer dereference
+      lineno: 131
+      class: fn
+      description: >
+        `malloc` for `val` (line 124) can return `null`, but the code
+        does not check for this case before dereferencing the pointer at line
+        132.
+      recommendation: >
+        Check if `val` is `null` before dereferencing the pointer, and
+        handle the null case appropriately (e.g. return an error code or log a
+        warning).
 
-  # You can continue adding more entries for additional vulnerabilities as needed.
+  # --------------------------------bug 17-------------------------------------
+  - bug:
+      type: Use-after-free
+      lineno: 76
+      class: fn
+      description: >
+        When `map` is non-null but `fields` is null, `free(map)` is called at
+        line 67 but there is no `return`. Then `map->size = size` (line 76)
+        write into the already-freed `map` block.
+      recommendation: >
+        The solution is pretty much addressed in bug 01, 05 and 06, just add
+        a return error code.
+
+  # --------------------------------bug 18-------------------------------------
+  - bug:
+      type: Memory leaks
+      lineno: 141
+      class: fn
+      description: >
+        Two issues stem from `field->size` being decremented before `realloc`.
+        First, if `realloc` fails it returns `null` but leaves the original
+        block allocated - `field->entries` is overwritten with `null`, leaking
+        the memory and corrupting the map (`field->size > 0`, `field->entries
+        == null`).
+        Second, when deleting the last entry in a bucket `field->size`
+        reaches 0, so `realloc(ptr, 0)` is called — the block may or may not
+        be freed and the return value may be null or a non-null token pointer,
+        both of which are implementation-defined and non-portable.
+      recommendation: >
+        Capture the `realloc` return in a temporary pointer, check it for
+        `null` before assigning to `field->entries`, and restore `field->size`
+        on failure.
+        For the zero-size case, replace `realloc(ptr, 0)` with an
+        explicit `free(field->entries); field->entries = NULL`.

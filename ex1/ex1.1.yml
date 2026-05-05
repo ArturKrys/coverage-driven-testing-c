@@ -1,67 +1,231 @@
-# This YAML template is designed for capturing information about discovered
-# vulnerabilities.
-
 report:
+  # --------------------------------bug 01-------------------------------------
   # infer run --pulse -- clang -c hashmap.c
   - bug:
-      type: Null Dereference
+      type: Null-pointer dereference
       lineno: 76
       class: tp
       description: >
-        In line 61 the map could be empty, but the code does
-        not check for this case before dereferencing the pointer.
+        `malloc` for `map` (line 61) can return `null`, but the code does not
+        check for this case before dereferencing the pointer at line 76.
       recommendation: >
-        Check if map is empty before dereferencing the pointer.
+        Check if `map` is `null` before dereferencing the pointer, and handle
+        the null case appropriately (e.g. return an error code or log a
+        warning).
 
-  # Start of the second vulnerability report entry
+  # --------------------------------bug 02-------------------------------------
+  # infer run --pulse -- clang -c hashmap.c
   - bug:
       type: Memory leak
       lineno: 130
       class: tp
       description: >
-        The code allocates memory for an object (value) but does not free it,
-        leading to a memory leak.
+        Pulse correctly identified a memory leak originating from the `malloc`
+        at line 118. When a hash collision occurs (adding a new key to an
+        occupied bucket), a new array is allocated at line 118. At line 126,
+        `field->entries` is overwritten with this new array pointer. However,
+        the previous array held by `field->entries` (which was also allocated
+        at line 118 during a prior insertion) is never freed, causing it to be
+        orphaned and leaked.
       recommendation: >
-        Ensure that value is freed after it is used.
-  # End of the second vulnerability report entry
+        Refactor the array growth logic (lines 117-120) to use `realloc`
+        instead of `malloc` + `memcpy`, ensuring consistency with the array
+        shrinking logic at line 141.
 
-  # Start of the 3rd vulnerability report entry
+  # --------------------------------bug 03-------------------------------------
+  # infer run --pulse -- clang -c hashmap.c
   - bug:
       type: Memory leak
       lineno: 156
       class: fp
       description: >
-        Infer flags this as a memory leak,
-        but this is an intended API design where the caller takes ownership of the returned pointer.
-        So this is a false positive.
+        Infer reports `val` (malloc'd on line 155) as leaked at line 156.
+        `memcpy` always returns its first argument, which means the ownership
+        is transferred to the caller. There is no code path inside
+        `hashmap_get` where `val` becomes unreachable; the memory is
+        intentionally heap-allocated for the caller to own and free. The actual
+        leak is at the call site (see bug 13), not inside this function.
       recommendation: >
-        Document the API design clearly to indicate that the caller is responsible
-        for freeing the returned pointer,and consider adding annotations to
-        suppress false positives in static analysis tools.
-  # End of the 3rd vulnerability report entry
+        The most efficient and standard approach for C collections is to avoid
+        copying on read entirely. The best solution would be changing the
+        implementation of `hashmap_get` to simply return entry->val. This
+        eliminates the `malloc` overhead and prevents the caller from having to
+        manage (and potentially leak) the memory.
+        However, if the API semantics strictly require returning a newly
+        allocated copy, a possible way to resolve the Infer false positive is
+        by separating the memory operations. Infer's Pulse analyzer often loses
+        track of pointer ownership when a pointer is returned directly via a
+        function like `memcpy`. To make the ownership transfer explicit we can
+        instead return `val` and typically resolves the static analysis
+        warning.
 
-  # Start of the 4th vulnerability report entry
+  # --------------------------------bug 04-------------------------------------
+  # infer run --pulse -- clang -c hashmap.c
   - bug:
-      type: Null Dereference
+      type: Null-pointer dereference
       lineno: 156
       class: tp
       description: >
-        Pointer val could be null, and the code does not check for this case
-        before dereferencing it.
+        `malloc` for `val` (line 155) can return `null`, but the code does not
+        check for this case before dereferencing the pointer at line 156.
       recommendation: >
-        Check if val is null before dereferencing it,
-        and handle the null case appropriately (e.g., return an error code or log a warning).
-  # End of the 4th vulnerability report entry
+        Check if `map` is `null` before dereferencing the pointer, and handle
+        the null case appropriately (e.g. return an error code or log a
+        warning).
 
-  # Start of the 5th vulnerability report entry
+  # --------------------------------bug 05-------------------------------------
+  # infer run --pulse -- clang -c hashmap.c
   - bug:
-      type: Nullptr Dereference
+      type: Null-pointer dereference
       lineno: 163
       class: tp
       description: >
-        When hashmap_new is called, it attempts to access field->size
-        even if the 'fields' array failed to allocate (line 64).
+        `malloc` for `fields` (line 63) can return `null`, but the code does
+        not check for this case before dereferencing the pointer at line 72 (we
+        know it gets inside the for loop because at line 163, `hashmap_new` is
+        called with `size` 8).
       recommendation: >
-        If fields allocation fail, the function should return null
-        immediately without trying to access field->size.
-  # End of the 5th vulnerability report entry
+        Check if `fields` is `null` before dereferencing the pointer, and
+        handle the null case appropriately (e.g. return an error code or log a
+        warning).
+
+  # --------------------------------bug 06-------------------------------------
+  # scan-build clang -c hashmap.c
+  # scan-build -enable-checker optin.portability.UnixAPI clang -c hashmap.c
+  # scan-build -enable-checker security.insecureAPI.strcpy clang -c hashmap.c
+  # scan-build -enable-checker security.insecureAPI.DeprecatedOrUnsafeBufferHandling clang -c hashmap.c
+  - bug:
+      type: Null-pointer dereference
+      lineno: 72
+      class: tp
+      description: >
+        Same root cause as bug 05.
+      recommendation: >
+        Same solution as bug 05.
+
+  # --------------------------------bug 07-------------------------------------
+  # scan-build -enable-checker security.insecureAPI.DeprecatedOrUnsafeBufferHandling clang -c hashmap.c
+  - bug:
+      type: Insecure memcpy
+      lineno: 120
+      class: fp
+      description: >
+        The static analyzer flagged 'memcpy' due to a strict security policy
+        preferring 'memcpy_s' for buffer boundary safety. However, the
+        destination buffer is correctly allocated to 'field->size', and the
+        copy operation strictly copies all the old entries 'field->size - 1'
+        elements. There is no buffer overflow or boundary violation risk here,
+        making the tool's specific warning a false positive.
+      recommendation: >
+        It's fine to replace with 'memcpy_s', but it does not address the
+        actual logical flaw on this line. It better to follow the recomendation
+        on bug 02.
+
+
+  # --------------------------------bug 08-------------------------------------
+  # scan-build clang -c hashmap.c
+  # scan-build -enable-checker optin.portability.UnixAPI clang -c hashmap.c
+  # scan-build -enable-checker security.insecureAPI.strcpy clang -c hashmap.c
+  # scan-build -enable-checker security.insecureAPI.DeprecatedOrUnsafeBufferHandling clang -c hashmap.c
+  - bug:
+      type: Buffer overflow
+      lineno: 124
+      class: tp
+      description: >
+        `malloc(sizeof(key))` on line 124 allocates `sizeof(char *)` bytes,
+        typically 8 on 64-bit platforms, regardless of the actual string
+        length. `key` is a pointer, not the array it points to, so sizeof
+        measures the pointer width. For any key longer than 7 characters the
+        subsequent `strcpy` at line 125 writes past the end of the buffer,
+        corrupting the heap. This is a heap-buffer-overflow.
+      recommendation: >
+        Replace line 124 with `entry->key = (char *)malloc(strlen(key) + 1);`.
+
+  # --------------------------------bug 09-------------------------------------
+  # scan-build -enable-checker security.insecureAPI.strcpy clang -c hashmap.c
+  - bug:
+      type: Insecure strcpy
+      lineno: 125
+      class: tp
+      description: >
+        `strcpy(entry->key, key)` on line 125 performs no bounds checking.
+        Combined with bug 08 (the destination is only `sizeof(char*)` bytes),
+        any key longer than 7 characters triggers a heap buffer overflow.
+        Even if Bug 8 were fixed, strcpy remains dangerous because it trusts
+        the caller's null termination ('\0').
+      recommendation: >
+        If bug 08 is fixed it's not necessary to switch to `strcpy_s`, but
+        that change would make the code more robust.
+
+  # --------------------------------bug 10-------------------------------------
+  # scan-build -enable-checker security.insecureAPI.DeprecatedOrUnsafeBufferHandling clang -c hashmap.c
+  - bug:
+      type: Insecure memcpy
+      lineno: 132
+      class: fp
+      description: >
+        The destination buffer `val` is allocated immediately before with
+        `malloc(length)`, and the same `length` value is passed to `memcpy`,
+        guaranteeing the destination is exactly the right size. No buffer
+        overflow is possible. The checker fires a blanket warning on every
+        `memcpy` call without performing data-flow analysis to verify size
+        consistency between the allocation and the copy.
+      recommendation: >
+        No fix is required for correctness. As a hardening measure, `memcpy`
+        could be replaced with `memcpy_s` to make the size bound explicit and add
+        a runtime check, but this is a coding standard improvement rather than
+        a bug fix.
+
+
+  # --------------------------------bug 11-------------------------------------
+  # scan-build -enable-checker security.insecureAPI.DeprecatedOrUnsafeBufferHandling clang -c hashmap.c
+  - bug:
+      type: Insecure memcpy
+      lineno: 138
+      class: fp
+      description: >
+        Clang fires unconditionally on any `memcpy` call regardless of actual
+        safety. The copy here is bounded by `sizeof(struct hashmap_entry)` on
+        both sides, so no overflow is possible.
+      recommendation: >
+        No fix is required for correctness. As a hardening measure, `memcpy`
+        could be replaced with `memcpy_s` to make the size bound explicit and
+        add a runtime check, but this is a coding standard improvement rather
+        than a bug fix.
+
+  # --------------------------------bug 12-------------------------------------
+  # scan-build -enable-checker security.insecureAPI.DeprecatedOrUnsafeBufferHandling clang -c hashmap.c
+  - bug:
+      type: Insecure memcpy
+      lineno: 156
+      class: fp
+      description: >
+        The destination buffer `val` is allocated immediately before with
+        `malloc(entry->len)`, and the same `entry->len` value is passed to
+        `memcpy`, guaranteeing the destination is exactly the right size. No
+        buffer overflow is possible. The checker fires a blanket warning on
+        every `memcpy` call without performing data-flow analysis to verify
+        size consistency between the allocation and the copy.
+      recommendation: >
+        No fix is required for correctness. As a hardening measure, `memcpy`
+        could be replaced with `memcpy_s` to make the size bound explicit and
+        add a runtime check, but this is a coding standard improvement rather
+        than a bug fix. Though this part of the code probably needs to be
+        rewritten as said in bug 03.
+
+  # --------------------------------bug 13-------------------------------------
+  # scan-build clang -c hashmap.c
+  # scan-build -enable-checker optin.portability.UnixAPI clang -c hashmap.c
+  # scan-build -enable-checker security.insecureAPI.strcpy clang -c hashmap.c
+  # scan-build -enable-checker security.insecureAPI.DeprecatedOrUnsafeBufferHandling clang -c hashmap.c
+  - bug:
+    type: Memory Leak
+    lineno: 170
+    class: tp
+    description: >
+      `hashmap_get` allocates a fresh copy of the stored value (line 155)
+      and returns it. In `main`, the returned pointer is stored in
+      `ret` (line 169) and used in the assert (line 170), but `ret` is
+      never freed before `hashmap_free(map)` and `return 0`.
+    recommendation: >
+      See solution at bug 03.

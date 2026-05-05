@@ -1,114 +1,114 @@
-[214206][      debug] Loading models took 34.157ms
-[214209][      debug] Sqlite write daemon: starting up
-[214209][      debug] Sqlite write daemon: set up complete, waiting for connections
-[214206][environment] CWD = /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap
-[214206][environment] No .inferconfig file found
-[214206][environment] Project root = /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap
-[214206][environment] INFER_ARGS =   @/tmp/args.tmp.d975d5
-[214206][environment] command line arguments:   infer run --pulse -- clang -c hashmap.c
-[214206][environment] Available memory at startup: 3674 MB
-[214206][environment] Active checkers: self-in-block (C/C++/ObjC), starvation (C/C++/ObjC, Java), uninit (C/C++/ObjC), siof (C/C++/ObjC), dotnet-resource-leak (C#/.Net), racerd (C/C++/ObjC, Java), pulse (C/C++/ObjC, Java), liveness (C/C++/ObjC), inefficient-keyset-iterator (Java), fragment-retains-view (Java), biabduction (C/C++/ObjC, Java, C#/.Net)
-[214206][environment] Scheduler: file
-[214206][environment] Cores used: 4
-[214206][environment] Infer version v1.1.0
-[214206][environment] Copyright 2009 - present Facebook. All Rights Reserved.
-[214206][environment] 
-[214206][   progress] Capturing in make/cc mode...
-[214206][      debug] 
-[214206][      debug] *** Beginning capture of file /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap/hashmap.c ***
-[214206][      debug] Loading the following linters files: /opt/infer-linux64-v1.1.0/lib/infer/infer/bin/../lib/linter_rules/linters.al
-[214206][      debug] Elapsed: 182ms.
-[214206][      debug] GC stats for capture:
-[214206][      debug]   minor_words: 3.34773e+06
-[214206][      debug]   promoted_words: 351267
-[214206][      debug]   major_words: 367890
-[214206][      debug]   minor_collections: 5
-[214206][      debug]   major_collections: 0
-[214206][      debug]   compactions: 0
-[214206][      debug]   top_heap_words: 1157632
-[214206][      debug]   
-[214206][environment] Parallel jobs: 4
-[214206][   progress] Found 1 source file to analyze in /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap/infer-out
-[214214][   progress] hashmap.c starting
-[214214][   progress] hashmap.c DONE
-[214206][      debug] Backend stats:
-[214206][      debug]   summary_file_try_load= 72
-[214206][      debug]   summary_read_from_disk= 0
-[214206][      debug]   summary_cache_hits= 431 (85%)
-[214206][      debug]   summary_cache_misses= 72
-[214206][      debug]   ondemand_procs_analyzed= 7
-[214206][      debug]   ondemand_local_cache_hits= 262 (94%)
-[214206][      debug]   ondemand_local_cache_misses= 15
-[214206][      debug]   proc_locker_lock_time_user= 0.00000000
-[214206][      debug]   proc_locker_lock_time_sys= 0.00000000
-[214206][      debug]   proc_locker_lock_time_wall= 0.00000000
-[214206][      debug]   proc_locker_unlock_time_user= 0.00000000
-[214206][      debug]   proc_locker_unlock_time_sys= 0.00000000
-[214206][      debug]   proc_locker_unlock_time_wall= 0.00000000
-[214206][      debug]   restart_scheduler_useful_time_user= 0.00000000
-[214206][      debug]   restart_scheduler_useful_time_sys= 0.00000000
-[214206][      debug]   restart_scheduler_useful_time_wall= 0.00000000
-[214206][      debug]   restart_scheduler_total_time_user= 0.00000000
-[214206][      debug]   restart_scheduler_total_time_sys= 0.00000000
-[214206][      debug]   restart_scheduler_total_time_wall= 0.00000000
-[214206][      debug]   
-[214206][      debug] GC stats for backend_stats.gc_stats_add.:
-[214206][      debug]   minor_words: 3.55999e+08
-[214206][      debug]   promoted_words: 2.80452e+06
-[214206][      debug]   major_words: 2.89855e+06
-[214206][      debug]   minor_collections: 343
-[214206][      debug]   major_collections: 11
-[214206][      debug]   compactions: 0
-[214206][      debug]   top_heap_words: 5234688
-[214206][      debug]   
-[214206][      debug] GC stats for backend_stats.gc_stats_max.:
-[214206][      debug]   minor_words: 3.55999e+08
-[214206][      debug]   promoted_words: 2.80452e+06
-[214206][      debug]   major_words: 2.89855e+06
-[214206][      debug]   minor_collections: 343
-[214206][      debug]   major_collections: 11
-[214206][      debug]   compactions: 0
-[214206][      debug]   top_heap_words: 1761792
-[214206][      debug]   
-[214206][      debug] Average over 4 processes
-[214206][      debug] GC stats for backend_stats.gc_stats_average.:
-[214206][      debug]   minor_words: 8.89999e+07
-[214206][      debug]   promoted_words: 701130
-[214206][      debug]   major_words: 724638
-[214206][      debug]   minor_collections: 85
-[214206][      debug]   major_collections: 2
-[214206][      debug]   compactions: 0
-[214206][      debug]   top_heap_words: 1308672
-[214206][      debug]   
-[214206][      debug] Analysis phase finished in 739ms
-[214206][      debug] backend_stats.scheduler_process_analysis_time_user= 0.01888300
-[214206][      debug] backend_stats.scheduler_process_analysis_time_sys= 0.01615000
-[214206][      debug] backend_stats.scheduler_process_analysis_time_wall= 0.73897922
-[214206][      debug] GC stats for analysis_scheduler:
-[214206][      debug]   minor_words: 506379
-[214206][      debug]   promoted_words: 1241
-[214206][      debug]   major_words: 9947
-[214206][      debug]   minor_collections: 1
-[214206][      debug]   major_collections: 2
-[214206][      debug]   compactions: 1
-[214206][      debug]   top_heap_words: 1157632
-[214206][      debug]   
-[214206][      debug] GC stats for report:
-[214206][      debug]   minor_words: 82703
-[214206][      debug]   promoted_words: 0
-[214206][      debug]   major_words: 4590
-[214206][      debug]   minor_collections: 0
-[214206][      debug]   major_collections: 0
-[214206][      debug]   compactions: 0
-[214206][      debug]   top_heap_words: 1157632
-[214206][      debug]   
-[214206][      debug] GC stats for main_process_full:
-[214206][      debug]   minor_words: 5.63265e+06
-[214206][      debug]   promoted_words: 520997
-[214206][      debug]   major_words: 1.07696e+06
-[214206][      debug]   minor_collections: 16
-[214206][      debug]   major_collections: 5
-[214206][      debug]   compactions: 2
-[214206][      debug]   top_heap_words: 1157632
-[214206][      debug]   
-[214209][      debug] Sqlite write daemon: terminating
+[94992][      debug] Loading models took 29.517ms
+[94993][      debug] Sqlite write daemon: starting up
+[94993][      debug] Sqlite write daemon: set up complete, waiting for connections
+[94992][environment] CWD = /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap
+[94992][environment] No .inferconfig file found
+[94992][environment] Project root = /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap
+[94992][environment] INFER_ARGS =   @/tmp/args.tmp.85ddd0
+[94992][environment] command line arguments:   infer run --pulse -- clang -c hashmap.c
+[94992][environment] Available memory at startup: 5707 MB
+[94992][environment] Active checkers: self-in-block (C/C++/ObjC), starvation (C/C++/ObjC, Java), uninit (C/C++/ObjC), siof (C/C++/ObjC), dotnet-resource-leak (C#/.Net), racerd (C/C++/ObjC, Java), pulse (C/C++/ObjC, Java), liveness (C/C++/ObjC), inefficient-keyset-iterator (Java), fragment-retains-view (Java), biabduction (C/C++/ObjC, Java, C#/.Net)
+[94992][environment] Scheduler: file
+[94992][environment] Cores used: 4
+[94992][environment] Infer version v1.1.0
+[94992][environment] Copyright 2009 - present Facebook. All Rights Reserved.
+[94992][environment] 
+[94992][   progress] Capturing in make/cc mode...
+[94992][      debug] 
+[94992][      debug] *** Beginning capture of file /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap/hashmap.c ***
+[94992][      debug] Loading the following linters files: /opt/infer-linux64-v1.1.0/lib/infer/infer/bin/../lib/linter_rules/linters.al
+[94992][      debug] Elapsed: 166ms.
+[94992][      debug] GC stats for capture:
+[94992][      debug]   minor_words: 3.34773e+06
+[94992][      debug]   promoted_words: 351267
+[94992][      debug]   major_words: 367890
+[94992][      debug]   minor_collections: 5
+[94992][      debug]   major_collections: 0
+[94992][      debug]   compactions: 0
+[94992][      debug]   top_heap_words: 1157632
+[94992][      debug]   
+[94992][environment] Parallel jobs: 4
+[94992][   progress] Found 1 source file to analyze in /home/artur/AmbienteDeTrabalhoUbuntu/IST/4-year/P4-Software_Testing_and_Validation/Project_SVT/ex1/HashMap/infer-out
+[94998][   progress] hashmap.c starting
+[94998][   progress] hashmap.c DONE
+[94992][      debug] Backend stats:
+[94992][      debug]   summary_file_try_load= 72
+[94992][      debug]   summary_read_from_disk= 0
+[94992][      debug]   summary_cache_hits= 431 (85%)
+[94992][      debug]   summary_cache_misses= 72
+[94992][      debug]   ondemand_procs_analyzed= 7
+[94992][      debug]   ondemand_local_cache_hits= 262 (94%)
+[94992][      debug]   ondemand_local_cache_misses= 15
+[94992][      debug]   proc_locker_lock_time_user= 0.00000000
+[94992][      debug]   proc_locker_lock_time_sys= 0.00000000
+[94992][      debug]   proc_locker_lock_time_wall= 0.00000000
+[94992][      debug]   proc_locker_unlock_time_user= 0.00000000
+[94992][      debug]   proc_locker_unlock_time_sys= 0.00000000
+[94992][      debug]   proc_locker_unlock_time_wall= 0.00000000
+[94992][      debug]   restart_scheduler_useful_time_user= 0.00000000
+[94992][      debug]   restart_scheduler_useful_time_sys= 0.00000000
+[94992][      debug]   restart_scheduler_useful_time_wall= 0.00000000
+[94992][      debug]   restart_scheduler_total_time_user= 0.00000000
+[94992][      debug]   restart_scheduler_total_time_sys= 0.00000000
+[94992][      debug]   restart_scheduler_total_time_wall= 0.00000000
+[94992][      debug]   
+[94992][      debug] GC stats for backend_stats.gc_stats_add.:
+[94992][      debug]   minor_words: 3.55999e+08
+[94992][      debug]   promoted_words: 2.80452e+06
+[94992][      debug]   major_words: 2.89855e+06
+[94992][      debug]   minor_collections: 343
+[94992][      debug]   major_collections: 11
+[94992][      debug]   compactions: 0
+[94992][      debug]   top_heap_words: 5234688
+[94992][      debug]   
+[94992][      debug] GC stats for backend_stats.gc_stats_max.:
+[94992][      debug]   minor_words: 3.55999e+08
+[94992][      debug]   promoted_words: 2.80452e+06
+[94992][      debug]   major_words: 2.89855e+06
+[94992][      debug]   minor_collections: 343
+[94992][      debug]   major_collections: 11
+[94992][      debug]   compactions: 0
+[94992][      debug]   top_heap_words: 1761792
+[94992][      debug]   
+[94992][      debug] Average over 4 processes
+[94992][      debug] GC stats for backend_stats.gc_stats_average.:
+[94992][      debug]   minor_words: 8.89999e+07
+[94992][      debug]   promoted_words: 701130
+[94992][      debug]   major_words: 724638
+[94992][      debug]   minor_collections: 85
+[94992][      debug]   major_collections: 2
+[94992][      debug]   compactions: 0
+[94992][      debug]   top_heap_words: 1308672
+[94992][      debug]   
+[94992][      debug] Analysis phase finished in 755ms
+[94992][      debug] backend_stats.scheduler_process_analysis_time_user= 0.00640300
+[94992][      debug] backend_stats.scheduler_process_analysis_time_sys= 0.02313000
+[94992][      debug] backend_stats.scheduler_process_analysis_time_wall= 0.75502719
+[94992][      debug] GC stats for analysis_scheduler:
+[94992][      debug]   minor_words: 481796
+[94992][      debug]   promoted_words: 1241
+[94992][      debug]   major_words: 9947
+[94992][      debug]   minor_collections: 1
+[94992][      debug]   major_collections: 2
+[94992][      debug]   compactions: 1
+[94992][      debug]   top_heap_words: 1157632
+[94992][      debug]   
+[94992][      debug] GC stats for report:
+[94992][      debug]   minor_words: 82703
+[94992][      debug]   promoted_words: 0
+[94992][      debug]   major_words: 4590
+[94992][      debug]   minor_collections: 0
+[94992][      debug]   major_collections: 0
+[94992][      debug]   compactions: 0
+[94992][      debug]   top_heap_words: 1157632
+[94992][      debug]   
+[94992][      debug] GC stats for main_process_full:
+[94992][      debug]   minor_words: 5.60978e+06
+[94992][      debug]   promoted_words: 520997
+[94992][      debug]   major_words: 1.07696e+06
+[94992][      debug]   minor_collections: 16
+[94992][      debug]   major_collections: 5
+[94992][      debug]   compactions: 2
+[94992][      debug]   top_heap_words: 1157632
+[94992][      debug]   
+[94993][      debug] Sqlite write daemon: terminating
