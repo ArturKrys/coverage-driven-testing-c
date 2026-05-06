@@ -69,7 +69,7 @@ report:
         `malloc` for `val` (line 155) can return `null`, but the code does not
         check for this case before dereferencing the pointer at line 156.
       recommendation: >
-        Check if `map` is `null` before dereferencing the pointer, and handle
+        Check if `val` is `null` before dereferencing the pointer, and handle
         the null case appropriately (e.g. return an error code or log a
         warning).
 
