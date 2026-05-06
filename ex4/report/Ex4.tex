@@ -148,32 +148,24 @@
 % -----------------------------------------------------------------------
 % 4.1  Tool Description  (≤ 200 words)
 % -----------------------------------------------------------------------
+
 \section{Tool Description}
 \label{sec:description}
 
 \begin{infobox}[Scope]
-  Target program: \texttt{hashmap.c} (Exercise~1) \textbf{or}
-  \texttt{treetable.c} (Exercises~2--3). % TODO: delete one
+  Target program: \texttt{hashmap.c} (Exercise~1)
 \end{infobox}
 
 \vspace{0.5em}
 
-% TODO: Replace the paragraph below with your own text (≤ 200 words).
-%       Cover: (i) category, (ii) how it relates to / differs from
-%       tools in Ex1–3, and (iii) the kinds of bugs it targets best.
+\textbf{Tool chosen:} \emph{Valgrind (Memcheck)} (\url{https://valgrind.org}).
 
-\textbf{Tool chosen:} \emph{$<$Tool Name$>$} (\url{https://tool-homepage.example}).
+Valgrind (specifically the \emph{Memcheck} tool) belongs to the \emph{dynamic analysis} family of program analysis techniques. 
 
-$<$Tool Name$>$ belongs to the \emph{$<$category: static analysis / dynamic
-analysis / symbolic execution / model checking / …$>$} family of program
-analysis techniques.
-%
-Unlike Infer and clang-analyzer (Exercise~1), which perform intra- and
-inter-procedural static analyses at compile time without running the programme,
-and unlike AFL++ (Exercise~2) and KLEE (Exercise~3), which generate concrete
-or symbolic inputs at runtime, $<$Tool Name$>$ \ldots % TODO: complete
+Unlike Infer and clang-analyzer (Exercise 1), which perform static analysis at compile time without running the program, Valgrind monitors the program's behavior at runtime by executing the compiled binary on a synthetic CPU. While AFL++ (Exercise 2) focuses on finding inputs that trigger fatal crashes, Valgrind can identify "silent" memory errors—such as memory leaks or reading uninitialized memory—that might not result in an immediate SIGSEGV. Furthermore, unlike KLEE (Exercise 3), which explores multiple execution paths symbolically, Valgrind performs concrete execution on the specific path provided by the test driver. 
 
-The tool is best suited to detect bugs such as \ldots % TODO: complete
+The tool is best suited to detect memory-safety bugs such as memory leaks (unfreed heap allocations), use-after-free errors, invalid reads/writes (buffer overflows), and the usage of uninitialized values in conditional jumps.
+
 
 % -----------------------------------------------------------------------
 % 4.2  Tool Application
@@ -193,50 +185,50 @@ command:
 representative screenshots of the tool's output.
 
 % --- Screenshot 1 ----------------------------------------------------------
-\subsection{Output Screenshot 1 - $<$Short Title$>$}
+\subsection{Output Screenshot 1 - Buffer Overflow (Invalid Write)}
 \label{sub:screen1}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.90\textwidth]{images/screenshot1.png}
   % TODO: replace with your actual screenshot file
-  \caption{$<$Describe what is shown in this screenshot.$>$}
+  \caption{Valgrind output showing an invalid write error in \texttt{hashmap\_set}.}
   \label{fig:screen1}
 \end{figure}
 
 % TODO: Write a few sentences explaining what this output means and how it
 %       relates to the bugs found in the target program.
-This screenshot shows \ldots
+This screenshot captures an Invalid Write error occurring within the \texttt{hashmap\_set} function at line 125. Valgrind reports that the write happened 0 bytes after a block of size 8[cite: 1]. This indicates a buffer overflow where the memory allocated for the key string did not account for the null terminator, causing \texttt{strcpy} to write outside the allocated bounds[cite: 1].
 
 % --- Screenshot 2 ----------------------------------------------------------
-\subsection{Output Screenshot 2 - $<$Short Title$>$}
+\subsection{Output Screenshot 2 - Memory Corruption (Invalid Read)}
 \label{sub:screen2}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.90\textwidth]{images/screenshot2.png}
   % TODO: replace with your actual screenshot file
-  \caption{$<$Describe what is shown in this screenshot.$>$}
+  \caption{Valgrind output showing an invalid read error in \texttt{hashmap\_get}.}
   \label{fig:screen2}
 \end{figure}
 
 % TODO: Write a few sentences explaining what this output means.
-This screenshot shows \ldots
+This screenshot shows an Invalid Read error during a call to \texttt{hashmap\_get} at line 154[cite: 1]. Because the previous \texttt{strcpy} operation corrupted the memory by writing past the allocated buffer, the \texttt{strcmp} function attempts to read an out-of-bounds byte while searching for the end of the string[cite: 1]. This demonstrates how dynamic analysis tracks the propagation of memory errors[cite: 1].
 
 % --- Screenshot 3 ----------------------------------------------------------
-\subsection{Output Screenshot 3 - $<$Short Title$>$}
+\subsection{Output Screenshot 3 - Memory Leak (Heap Summary)}
 \label{sub:screen3}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.90\textwidth]{images/screenshot3.png}
   % TODO: replace with your actual screenshot file
-  \caption{$<$Describe what is shown in this screenshot.$>$}
+  \caption{Final leak and heap summary highlighting unfreed memory blocks.}
   \label{fig:screen3}
 \end{figure}
 
 % TODO: Write a few sentences explaining what this output means.
-This screenshot shows \ldots
+This screenshot presents the Heap and Leak Summaries provided at the end of execution[cite: 1]. It confirms a total of 312 bytes remained in use at exit[cite: 1]. Specifically, the "definitely lost" record identifies the root allocation for the \texttt{hashmap\_t} structure that was never released by the test driver[cite: 1].
 
 % --- Additional screenshots (optional) ------------------------------------
 % Duplicate the subsection block above as needed.
