@@ -178,28 +178,25 @@ command:
 
 \begin{minted}[bgcolor=lightgray, fontsize=\small]{bash}
 # TODO: replace with the actual invocation command(s)
-<tool-command> [options] <target-file>
+valgrind --leak-check=full ./hashmap
 \end{minted}
 
 \noindent The subsections below present and interpret at least three
 representative screenshots of the tool's output.
 
 % --- Screenshot 1 ----------------------------------------------------------
-\subsection{Output Screenshot 1 - Buffer Overflow (Invalid Write)}
+\subsection{Output Screenshot 1 - Memory leak (definitely lost)}
 \label{sub:screen1}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.90\textwidth]{images/screenshot1.png}
-  % TODO: replace with your actual screenshot file
-  \caption{Valgrind output showing an invalid write error in \texttt{hashmap\_set}.}
+  \includegraphics[width=0.90\textwidth]{images/valgrind_screenshot1.png}
+  \caption{Valgrind output showing a memory leak error in \texttt{hashmap\_set}.}
   \label{fig:screen1}
 \end{figure}
 
-% TODO: Write a few sentences explaining what this output means and how it
-%       relates to the bugs found in the target program.
-This screenshot captures an Invalid Write error occurring within the \texttt{hashmap\_set} function at line 125. Valgrind reports that the write happened 0 bytes after a block of size 8[cite: 1]. This indicates a buffer overflow where the memory allocated for the key string did not account for the null terminator, causing \texttt{strcpy} to write outside the allocated bounds[cite: 1].
-
+This screenshot captures a Memory leak at line 155. Valgrind identified that 4 bytes were allocated via malloc inside the hashmap-get function (line 155) but were never freed before the program terminated. This corresponds to the memory allocated for the val variable, which is returned to the caller without being released. Since the test driver does not free this memory after retrieving values from the hashmap, it results in a "definitely lost" leak, confirming that the program fails to manage heap memory correctly.\par
+While Infer initially flagged the allocation in hashmap-get as a leak (Bug 03), Valgrind's dynamic analysis provided the 'ground truth' by confirming that the 4 bytes allocated on line 155 were indeed never freed by the caller in main (Bug 13). This demonstrates how dynamic analysis can resolve ambiguities found during static analysis
 % --- Screenshot 2 ----------------------------------------------------------
 \subsection{Output Screenshot 2 - Memory Corruption (Invalid Read)}
 \label{sub:screen2}
