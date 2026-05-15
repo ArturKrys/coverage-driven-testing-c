@@ -518,7 +518,8 @@ static RBNode *get_successor_node(TreeTable const * const table, RBNode *x)
     return y;
 }
 
-/*** Ex2.1 - balanced() ***/ 
+
+/*** Ex2.1 - balanced() ***/
 /* Helper function to calculate height and check balance */
 static int get_height_and_check(TreeTable *table, RBNode *node, int *is_balanced) {
     if (node == table->sentinel) {
@@ -542,7 +543,7 @@ int balanced(TreeTable *table) {
         return 1;
     }
 
-    int is_balanced = 1; 
+    int is_balanced = 1;
     get_height_and_check(table, table->root, &is_balanced);
     return is_balanced;
 }
@@ -573,4 +574,43 @@ int sorted(TreeTable *table) {
         return 1;
     }
     return is_sorted_recursive(table, table->root);
+
+static int get_height(RBNode *n, RBNode *sentinel) {
+    if (n == sentinel) return 0;
+
+    int left_h = get_height(n->left, sentinel);
+    int right_h = get_height(n->right, sentinel);
+
+    if (left_h == -1 || right_h == -1 || abs(left_h - right_h) > 1) {
+        return -1; // Indicate imbalance
+    }
+
+    return (left_h > right_h ? left_h : right_h) + 1;
+}
+
+int balanced(TreeTable *t) {
+    if (t == NULL || t->root == t->sentinel) return 1;
+    return get_height(t->root, t->sentinel) != -1;
+}
+
+static int is_bst(TreeTable *t, RBNode *n, RBNode **prev_node) {
+    if (n == t->sentinel) return 1;
+
+    // Check left subtree
+    if (!is_bst(t, n->left, prev_node)) return 0;
+
+    // Check current node against previous node (In-order traversal)
+    if (*prev_node != NULL) {
+        if (t->cmp((*prev_node)->key, n->key) >= 0) return 0;
+    }
+    *prev_node = n;
+
+    // Check right subtree
+    return is_bst(t, n->right, prev_node);
+}
+
+int sorted(TreeTable *t) {
+    if (t == NULL || t->root == t->sentinel) return 1;
+    RBNode *prev = NULL;
+    return is_bst(t, t->root, &prev);
 }
