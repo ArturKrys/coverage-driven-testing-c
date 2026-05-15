@@ -50,7 +50,7 @@ done
 docker
 
 ```bash
-python3 decode_treetable_ktest.py klee_results/test_add > Ex3ConcTestSuite/atest_add.c
+python3 decode_treetable_ktest.py klee_results/test_add > Ex3ConcTestSuite/test_add.c
 python3 decode_treetable_ktest.py klee_results/test_get_first_key > Ex3ConcTestSuite/test_get_first_key.c
 python3 decode_treetable_ktest.py klee_results/test_get_greater_than > Ex3ConcTestSuite/test_get_greater_than.c
 python3 decode_treetable_ktest.py klee_results/test_get > Ex3ConcTestSuite/test_get.c

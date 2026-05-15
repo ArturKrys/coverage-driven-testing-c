@@ -24,14 +24,18 @@ void test_add_single(int k1)
 {
 	int v1 = 1;
 	int status;
+	int is_balanced;
+	int is_sorted;
 
 	TreeTable *table;
 	status = treetable_new(&table);
 	assert(status == CC_OK);
 
 	treetable_add(table, &k1, &v1);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_destroy(table);
 }
@@ -41,18 +45,24 @@ void test_add_two(int k1, int k2)
 {
 	int v1 = 1, v2 = 2;
 	int status;
+	int is_balanced;
+	int is_sorted;
 
 	TreeTable *table;
 	status = treetable_new(&table);
 	assert(status == CC_OK);
 
 	treetable_add(table, &k1, &v1);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_add(table, &k2, &v2);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_destroy(table);
 }
@@ -62,22 +72,30 @@ void test_add_three(int k1, int k2, int k3)
 {
 	int v1 = 1, v2 = 2, v3 = 3;
 	int status;
+	int is_balanced;
+	int is_sorted;
 
 	TreeTable *table;
 	status = treetable_new(&table);
 	assert(status == CC_OK);
 
 	treetable_add(table, &k1, &v1);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_add(table, &k2, &v2);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_add(table, &k3, &v3);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_destroy(table);
 }
@@ -87,18 +105,24 @@ void test_add_overwrite(int k1)
 {
 	int v_old = 1, v_new = 99;
 	int status;
+	int is_balanced;
+	int is_sorted;
 
 	TreeTable *table;
 	status = treetable_new(&table);
 	assert(status == CC_OK);
 
 	treetable_add(table, &k1, &v_old);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_add(table, &k1, &v_new);
-	assert(balanced(table));
-	assert(sorted(table));
+	is_balanced = balanced(table);
+	assert(is_balanced);
+	is_sorted = sorted(table);
+	assert(is_sorted);
 
 	treetable_destroy(table);
 }

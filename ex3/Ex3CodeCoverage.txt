@@ -50,16 +50,16 @@
    50|       |static RBNode *get_tree_node_by_key(TreeTable const * const table, const void *key);
    51|       |static RBNode *get_successor_node  (TreeTable const * const table, RBNode *x);
    52|       |
-   53|    132|int cmp(void const *e1, void const *e2) {
-   54|    132|    int i = *((int *)e1);
-   55|    132|    int j = *((int *)e2);
+   53|    168|int cmp(void const *e1, void const *e2) {
+   54|    168|    int i = *((int *)e1);
+   55|    168|    int j = *((int *)e2);
    56|       |
-   57|    132|    if (i < j)
-   58|     33|        return -1;
-   59|     99|    if (i == j)
+   57|    168|    if (i < j)
+   58|     51|        return -1;
+   59|    117|    if (i == j)
    60|     52|        return 0;
-   61|     47|    return 1;
-   62|     99|}
+   61|     65|    return 1;
+   62|    117|}
    63|       |
    64|       |
    65|       |/**
@@ -523,58 +523,61 @@
   520|       |
   521|       |/*** Ex2.1 - balanced() ***/
   522|       |/* Helper function to calculate height and check balance */
-  523|      0|static int get_height_and_check(TreeTable *table, RBNode *node, int *is_balanced) {
-  524|      0|    if (node == table->sentinel) {
-  525|      0|        return 0;
-  526|      0|    }
+  523|    360|static int get_height_and_check(TreeTable *table, RBNode *node, int *is_balanced) {
+  524|    360|    if (node == table->sentinel) {
+  525|    228|        return 0;
+  526|    228|    }
   527|       |
-  528|      0|    int left_h = get_height_and_check(table, node->left, is_balanced);
-  529|      0|    int right_h = get_height_and_check(table, node->right, is_balanced);
+  528|    132|    int left_h = get_height_and_check(table, node->left, is_balanced);
+  529|    132|    int right_h = get_height_and_check(table, node->right, is_balanced);
   530|       |
   531|       |    /* Check if the difference between subtrees is more than 1 */
-  532|      0|    if (abs(left_h - right_h) > 1) {
+  532|    132|    if (abs(left_h - right_h) > 1) {
   533|      0|        *is_balanced = 0;
   534|      0|    }
   535|       |
-  536|      0|    return (left_h > right_h ? left_h : right_h) + 1;
-  537|      0|}
+  536|    132|    return (left_h > right_h ? left_h : right_h) + 1;
+                                             ^18      ^114
+  537|    360|}
   538|       |
   539|       |/* Returns 1 if the tree is balanced, 0 otherwise */
-  540|      0|int balanced(TreeTable *table) {
-  541|      0|    if (table == NULL || table->root == table->sentinel) {
+  540|     96|int balanced(TreeTable *table) {
+  541|     96|    if (table == NULL || table->root == table->sentinel) {
   542|      0|        return 1;
   543|      0|    }
   544|       |
-  545|      0|    int is_balanced = 1;
-  546|      0|    get_height_and_check(table, table->root, &is_balanced);
-  547|      0|    return is_balanced;
-  548|      0|}
+  545|     96|    int is_balanced = 1;
+  546|     96|    get_height_and_check(table, table->root, &is_balanced);
+  547|     96|    return is_balanced;
+  548|     96|}
   549|       |
   550|       |/*** Ex2.2 - sorted() ***/
   551|       |/* Helper function to verify the BST property */
-  552|      0|static int is_sorted_recursive(TreeTable *t, RBNode *node) {
-  553|      0|    if (node == t->sentinel) {
-  554|      0|        return 1;
-  555|      0|    }
+  552|    360|static int is_sorted_recursive(TreeTable *t, RBNode *node) {
+  553|    360|    if (node == t->sentinel) {
+  554|    228|        return 1;
+  555|    228|    }
   556|       |
   557|       |    /* Check left child: must be smaller than current node */
-  558|      0|    if (node->left != t->sentinel) {
-  559|      0|        if (t->cmp(node->left->key, node->key) >= 0) return 0;
-  560|      0|    }
+  558|    132|    if (node->left != t->sentinel) {
+  559|     18|        if (t->cmp(node->left->key, node->key) >= 0) return 0;
+                                                                   ^0
+  560|     18|    }
   561|       |
   562|       |    /* Check right child: must be larger than current node */
-  563|      0|    if (node->right != t->sentinel) {
-  564|      0|        if (t->cmp(node->right->key, node->key) <= 0) return 0;
-  565|      0|    }
+  563|    132|    if (node->right != t->sentinel) {
+  564|     18|        if (t->cmp(node->right->key, node->key) <= 0) return 0;
+                                                                    ^0
+  565|     18|    }
   566|       |
-  567|      0|    return is_sorted_recursive(t, node->left) && is_sorted_recursive(t, node->right);
-  568|      0|}
+  567|    132|    return is_sorted_recursive(t, node->left) && is_sorted_recursive(t, node->right);
+  568|    132|}
   569|       |
   570|       |/* Returns 1 if the tree is sorted, 0 otherwise */
-  571|      0|int sorted(TreeTable *table) {
-  572|      0|    if (table == NULL || table->root == table->sentinel) {
+  571|     96|int sorted(TreeTable *table) {
+  572|     96|    if (table == NULL || table->root == table->sentinel) {
   573|      0|        return 1;
   574|      0|    }
-  575|      0|    return is_sorted_recursive(table, table->root);
-  576|      0|}
+  575|     96|    return is_sorted_recursive(table, table->root);
+  576|     96|}
 
