@@ -177,7 +177,6 @@ The tool was applied to \texttt{$<$target file$>$} using the following
 command:
 
 \begin{minted}[bgcolor=lightgray, fontsize=\small]{bash}
-# TODO: replace with the actual invocation command(s)
 valgrind --leak-check=full ./hashmap
 \end{minted}
 
@@ -198,45 +197,57 @@ representative screenshots of the tool's output.
 This screenshot captures a Memory leak at line 155. Valgrind identified that 4 bytes were allocated via malloc inside the hashmap-get function (line 155) but were never freed before the program terminated. This corresponds to the memory allocated for the val variable, which is returned to the caller without being released. Since the test driver does not free this memory after retrieving values from the hashmap, it results in a "definitely lost" leak, confirming that the program fails to manage heap memory correctly.\par
 While Infer initially flagged the allocation in hashmap-get as a leak (Bug 03), Valgrind's dynamic analysis provided the 'ground truth' by confirming that the 4 bytes allocated on line 155 were indeed never freed by the caller in main (Bug 13). This demonstrates how dynamic analysis can resolve ambiguities found during static analysis
 % --- Screenshot 2 ----------------------------------------------------------
-\subsection{Output Screenshot 2 - Memory Corruption (Invalid Read)}
+\subsection{Output Screenshot 2 - Memory Corruption (Invalid Write)}
 \label{sub:screen2}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.90\textwidth]{images/screenshot2.png}
-  % TODO: replace with your actual screenshot file
-  \caption{Valgrind output showing an invalid read error in \texttt{hashmap\_get}.}
+  \includegraphics[width=0.90\textwidth]{images/InvalidWrite.png}
+  \caption{Valgrind output showing an invalid write error in \texttt{hashmap\_set}.}
   \label{fig:screen2}
 \end{figure}
 
-% TODO: Write a few sentences explaining what this output means.
-This screenshot shows an Invalid Read error during a call to \texttt{hashmap\_get} at line 154[cite: 1]. Because the previous \texttt{strcpy} operation corrupted the memory by writing past the allocated buffer, the \texttt{strcmp} function attempts to read an out-of-bounds byte while searching for the end of the string[cite: 1]. This demonstrates how dynamic analysis tracks the propagation of memory errors[cite: 1].
 
+This screenshot captures an \emph{Invalid write of size 1} reported by Memcheck inside \texttt{strcpy}, called from \texttt{hashmap\_set}
+(\texttt{hashmap.c}:125). The address being written is reported as ``0 bytes after a block of size 8 alloc'd'' --- i.e., immediately past
+the end of a heap allocation made one line above (\texttt{hashmap.c}:124). The root cause is the use of
+\texttt{malloc(sizeof(key))} instead of \texttt{malloc(strlen(key)+1)}: since \texttt{key} is a \texttt{char*}, \texttt{sizeof(key)} evaluates
+to the size of a pointer (8 bytes on x86-64), regardless of the actual length of the string. The subsequent \texttt{strcpy} then writes the
+full 30-byte key into an 8-byte buffer, overflowing the heap. Valgrind reports several invalid writes (one per byte past the buffer), confirming that the overflow corrupts adjacent heap memory.
 % --- Screenshot 3 ----------------------------------------------------------
-\subsection{Output Screenshot 3 - Memory Leak (Heap Summary)}
+\subsection{Output Screenshot 3 - Invalid Read}
 \label{sub:screen3}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.90\textwidth]{images/screenshot3.png}
-  % TODO: replace with your actual screenshot file
-  \caption{Final leak and heap summary highlighting unfreed memory blocks.}
+  \includegraphics[width=0.90\textwidth]{images/InvalidRead.png}
+  \caption{}
   \label{fig:screen3}
 \end{figure}
 
-% TODO: Write a few sentences explaining what this output means.
-This screenshot presents the Heap and Leak Summaries provided at the end of execution[cite: 1]. It confirms a total of 312 bytes remained in use at exit[cite: 1]. Specifically, the "definitely lost" record identifies the root allocation for the \texttt{hashmap\_t} structure that was never released by the test driver[cite: 1].
 
-% --- Additional screenshots (optional) ------------------------------------
-% Duplicate the subsection block above as needed.
+This screenshot shows an \emph{Invalid read of size 1} triggered inside\texttt{strcmp}, called from \texttt{hashmap\_get} (\texttt{hashmap.c}:154).
+The reported address is again ``0 bytes after a block of size 8 alloc'd''--- the same buffer that was overflowed earlier in \texttt{hashmap\_set}.
+Because \texttt{strcpy} previously wrote past the bounds of the key buffer, the entry now contains a key string without a guaranteed
+\texttt{'\textbackslash 0'} terminator, so \texttt{strcmp} keeps reading beyond the allocated block while looking for the end of the string.
+This screenshot illustrates one of Memcheck's strengths: it tracks the \emph{propagation} of an upstream memory error to a downstream read, something that purely static analysers struggle to model precisely.
 
 % --- Concluding sentence --------------------------------------------------
 \vspace{1em}
 \noindent\textbf{Conclusion.}
-% TODO: State whether the tool found bugs that Exercises 1–3 missed, or
-%       whether Exercises 1–3 found bugs that this tool missed.
-$<$Tool Name$>$ \emph{did / did not} find bugs that were missed by the tools
-used in Exercises~1--3. % TODO: complete with specifics.
+Valgrind (Memcheck) \emph{did not} uncover new bugs beyond those already reported by the tools used in Exercises~1--3; in fact, it flagged
+\emph{fewer} issues than Infer and clang-analyzer. This outcome is consistent with the nature of each technique. Infer and clang-analyzer
+perform \emph{static} analysis and over-approximate the program's behaviour, exploring all syntactic paths --- including error-handling
+branches (e.g.\ \texttt{malloc} returning \texttt{NULL}, unchecked return values, or dead code) that may never be exercised at runtime.
+Valgrind, in contrast, is a \emph{dynamic} analyser: it can only observe the single concrete execution path triggered by the test driver, so any
+defect lying on an unexecuted branch is, by construction, invisible to it. The trade-off is precision for recall: every issue Memcheck reports
+is a true positive grounded in an actual execution (no false alarms on infeasible paths), whereas the static tools achieve higher coverage at
+the cost of additional false positives. In our case, Valgrind acted as a \emph{confirmation oracle} for a subset of the bugs previously
+ flagged statically --- in particular, it provided ground-truth evidence for the ``definitely lost'' leak originating in \texttt{hashmap\_get} (Bug~13) and for the out-of-bounds read in \texttt{hashmap\_get}
+caused by the upstream \texttt{strcpy} overflow, thereby resolving ambiguity around warnings such as Infer's Bug~03. Conversely, defects
+that depend on inputs or control-flow conditions not covered by the driver (e.g.\ allocation-failure handling) were not observed, which
+illustrates why dynamic and static analyses are best regarded as \emph{complementary}: static tools maximise breadth, while Valgrind
+maximises confidence on the paths that actually run.
 
 % =============================================================================
 % End of document
