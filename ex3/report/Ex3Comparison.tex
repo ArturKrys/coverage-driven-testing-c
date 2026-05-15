@@ -14,10 +14,10 @@
 
 % ---------- Page geometry (tight 1-page layout) ----------
 \usepackage[
-  a4paper,
-  top=1.8cm, bottom=1.8cm,
-  left=2cm,  right=2cm,
-  headheight=14pt
+	a4paper,
+	top=1.8cm, bottom=1.8cm,
+	left=2cm,  right=2cm,
+	headheight=14pt
 ]{geometry}
 
 % ---------- Language ----------
@@ -43,8 +43,8 @@
 % ---------- Section formatting ----------
 \usepackage{titlesec}
 \titleformat{\section}[block]
-  {\normalfont\bfseries\color{istblue}}
-  {\thesection.}{0.5em}{}[\vspace{-2pt}\rule{\linewidth}{0.4pt}\vspace{2pt}]
+	{\normalfont\bfseries\color{istblue}}
+	{\thesection.}{0.5em}{}[\vspace{-2pt}\rule{\linewidth}{0.4pt}\vspace{2pt}]
 \titlespacing{\section}{0pt}{6pt}{3pt}
 
 % ---------- Compact lists ----------
@@ -53,10 +53,10 @@
 
 % ---------- Hyperlinks ----------
 \usepackage[
-  colorlinks=true,
-  linkcolor=istblue,
-  urlcolor=istblue,
-  citecolor=istblue
+	colorlinks=true,
+	linkcolor=istblue,
+	urlcolor=istblue,
+	citecolor=istblue
 ]{hyperref}
 
 % ---------- Misc ----------
@@ -70,29 +70,29 @@
 % ---- Title block -------------------------------------------
 
 \begin{center}
-  \begin{minipage}[c]{0.2\linewidth}
-    \includegraphics[width=\linewidth]{images/ist_logo.pdf}
-  \end{minipage}
-  \hfill
-  \begin{minipage}[c]{0.75\linewidth}
-    \centering
+	\begin{minipage}[c]{0.2\linewidth}
+		\includegraphics[width=\linewidth]{images/ist_logo.pdf}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[c]{0.75\linewidth}
+		\centering
 
-    {\Large\bfseries\color{istblue}%
-      Fuzzing vs.\ Symbolic Execution - Comparison Report}\\[4pt]
+		{\Large\bfseries\color{istblue}%
+			Fuzzing vs.\ Symbolic Execution - Comparison Report}\\[4pt]
 
-    {\normalsize Exercise 3.4 \textbar{} Software Testing and Validation - Project 1}\\[6pt]
+		{\normalsize Exercise 3.4 \textbar{} Software Testing and Validation - Project 1}\\[6pt]
 
-    \begin{tabular}{p{3.8cm}p{3.8cm}p{3.8cm}}
-      \centering\textbf{Artur Krystopchuk} &
-      \centering\textbf{Dinis Gonçalves Rodrigues} &
-      \centering\arraybackslash\textbf{Gabriel Silva Costa Marques dos Santos} \\[2pt]
-      \centering ist1104145 &
-      \centering ist1106213 &
-      \centering\arraybackslash ist1116334 \\
-    \end{tabular}\\[2pt]
+		\begin{tabular}{p{3.8cm}p{3.8cm}p{3.8cm}}
+			\centering\textbf{Artur Krystopchuk} &
+			\centering\textbf{Dinis Gonçalves Rodrigues} &
+			\centering\arraybackslash\textbf{Gabriel Silva Costa Marques dos Santos} \\[2pt]
+			\centering ist1104145 &
+			\centering ist1106213 &
+			\centering\arraybackslash ist1116334 \\
+		\end{tabular}\\[2pt]
 
-    {\small \today}
-  \end{minipage}
+		{\small \today}
+	\end{minipage}
 \end{center}
 
 \vspace{4pt}
@@ -102,66 +102,73 @@
 % ============================================================
 \section{Coverage on the Four Target Functions}
 
-% TODO: fill in the actual line / branch coverage numbers from
-%       Ex2CodeCoverage.txt and Ex3CodeCoverage.txt.
-
-\begin{tabularx}{\linewidth}{@{}lXX@{}}
-  \toprule
-  \textbf{Function} & \textbf{AFL++ (fuzzing)} & \textbf{KLEE (sym.\ exec.)} \\
-  \midrule
-  \texttt{treetable\_add}                & XX\,\% lines & XX\,\% lines \\
-  \texttt{treetable\_get}                & XX\,\% lines & XX\,\% lines \\
-  \texttt{treetable\_get\_first\_key}    & XX\,\% lines & XX\,\% lines \\
-  \texttt{treetable\_get\_greater\_than} & XX\,\% lines & XX\,\% lines \\
-  \bottomrule
-\end{tabularx}
-
-% Describe any lines reached by one technique but not the other.
-% e.g.: "KLEE covered the error-handling branch on line 42 that AFL++ missed
-%        because it requires a precise key collision."
-\textit{[Discuss which lines/branches each technique missed and explain why.]}
+The combined coverage reports are close: AFL++ recorded 195/270 executable
+TreeTable lines, about 72.2\%, while KLEE recorded 193/280, about 68.9\%.
+This does not mean AFL++ was strictly stronger. AFL++ reached many insertion and
+invariant-checking paths and the normal lookup cases, but missed lookup error
+paths and the duplicate-key overwrite branch. KLEE reached more API boundary
+cases, including empty and absent-key cases, but two symbolic tests aborted as
+soon as bugs were found. This made the recorded KLEE coverage miss later
+\texttt{treetable\_get\_first\_key} and \texttt{treetable\_get\_greater\_than}
+cases that would likely run after small fixes. Both techniques also missed code
+outside the selected target, such as allocation-failure branches,
+\texttt{tree\_max}, \texttt{treetable\_size}, and the \texttt{contains} helpers.
 
 % ============================================================
 \section{Bugs Detected}
 
-% List each bug found (type, location, which tool found it).
-% Mark "AFL++ only", "KLEE only", or "both".
 \begin{itemize}
-  \item \textbf{Bug 1} - \textit{[type, e.g.\ use-after-free]} at \texttt{treetable.c:\,XXX}:
-        detected by \textit{[AFL++ / KLEE / both]}.
-  \item \textit{[Add further bugs, or state "No bugs detected by either technique."]}
+	\item \textbf{KLEE only}: \texttt{treetable\_get\_first\_key} on an empty
+	      table dereferences the sentinel in \texttt{tree\_min}, producing a null
+	      page access at \texttt{treetable.c:393}.
+	\item \textbf{KLEE only}: \texttt{treetable\_get\_greater\_than} treats the
+	      sentinel as a valid successor when a key has no greater element, so it
+	      returns \texttt{CC\_OK} instead of \texttt{CC\_ERR\_KEY\_NOT\_FOUND}.
+	\item \textbf{AFL++ only}: the crash replay inserts a specific sequence of
+				keys and then fails the test oracle \texttt{balanced(t) \&\& sorted(t)}.
+				In other words, AFL++ exposed a case where the tree no longer satisfies
+				the structural checks used by the harness after insertion. This is
+				different from the KLEE bugs, which were direct failures of lookup
+				functions.
 \end{itemize}
+No confirmed bug was found by both techniques: the AFL++ harness mainly stressed
+insertions, while KLEE's failures came from lookup boundary conditions.
 
 % ============================================================
 \section{Test-Generation Cost}
 
-\begin{tabularx}{\linewidth}{@{}lXX@{}}
-  \toprule
-                       & \textbf{AFL++}          & \textbf{KLEE}          \\
-  \midrule
-  Wall-clock time      & $\geq$30 min            & XX min                 \\
-  No.\ concrete tests  & XX (after \texttt{afl-cmin}) & XX               \\
-  Total test-suite LoC & $\sim$XX                & $\sim$XX               \\
-  \bottomrule
-\end{tabularx}
-
-\textit{[Comment on any notable differences in corpus size or execution time.]}
+For this small harness, neither technique is expensive. AFL++ can execute many
+mutated inputs very quickly, so the fuzzing cost is around a few minutes,
+depending on the seed corpus and stopping point. The AFL++ output used
+in the comparison is small: one lookup test, one
+invariant-validity test, and one crash reproducer that replays the failing
+insertion sequence.
+The stored KLEE runs were also short: they generated 18 concrete tests and
+finished in roughly a few seconds total, with two runs stopping early because
+they immediately found bugs.
 
 % ============================================================
 \section{Effort to Write the Harness / Symbolic Tests}
 
-% Briefly compare how hard it was to write harness.c vs. the symbolic test suite.
-\textit{[Describe the effort for each: number of lines, design decisions required,
-difficulty of encoding the input format for fuzzing vs.\ specifying symbolic
-variables and preconditions for KLEE.]}
+The AFL++ harness is compact, around 38 lines, and mainly requires choosing an
+input encoding plus a runtime oracle. However, the available harness body mostly
+executes \texttt{treetable\_add}, so finding lookup bugs would require extending
+the operation decoder. The KLEE suite is much larger, around 380 lines across
+four symbolic tests, because each property needs symbolic variables, assumptions,
+and assertions. That extra effort made the expected API behavior clearer and
+exposed the empty-table and no-successor bugs directly.
 
 % ============================================================
 \section{Conclusion}
 
-% ONE paragraph - which technique would you reach for first on this target, and why?
-\textit{[Write your concluding paragraph here. Consider coverage, bug-finding
-ability, cost, and ease of use. Justify your preference for this specific
-case study.]}
+On this target we would choose KLEE. The public API is small, the key
+conditions are mostly ordering and emptiness constraints, and symbolic execution
+found two precise boundary-condition bugs very quickly. AFL++ is still a good
+complement for stressing longer insertion sequences and checking structural
+invariants, but it needs a harness that exercises all documented operations. If
+the one-line empty-table and sentinel-successor guards were fixed, KLEE would
+also be expected to cover much more of the targeted lookup code instead of
+stopping at the first failing assertions.
 
 % ============================================================
 \end{document}
